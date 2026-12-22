@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>【見本】PureNext 申し込みフォーム</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #152c3e;
+  --muted: #4e6474;
+  --line: #cbd8e2;
+  --blue: #125aa2;
+  --pale: #edf5ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f1f5f8;
+  color: var(--ink);
+  font: 17px/1.55 "Yu Gothic UI", "Hiragino Sans", Meiryo, system-ui, sans-serif;
+}
+h1, h2, h3, p, fieldset { margin: 0; }
+h2, p { word-break: auto-phrase; line-break: strict; }
+h1 { font-size: 21px; }
+h2 { font-size: clamp(24px, 5.5vw, 30px); line-height: 1.3; }
+h3 { font-size: 19px; }
+button, input { font: inherit; color: inherit; }
+button {
+  min-height: 48px;
+  padding: 8px 15px;
+  background: #fff;
+  border: 1px solid #8399aa;
+  border-radius: 8px;
+  cursor: pointer;
+}
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #2575c5; outline-offset: 2px; }
+header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.header-inner, main { width: min(100% - 28px, 720px); margin-inline: auto; }
+.header-inner { display: grid; gap: 9px; padding-block: 10px 12px; }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tab { min-width: 0; padding: 5px 2px; font-size: 16px; line-height: 1.3; }
+.tab span { display: block; }
+.tab[aria-selected="true"], .primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  font-weight: 700;
+}
+main { margin-block: 18px 30px; }
+.card {
+  display: grid;
+  gap: 20px;
+  padding: clamp(15px, 4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.stack, fieldset, .fields { display: grid; gap: 12px; min-width: 0; }
+#screen { gap: 18px; }
+.progress { height: 8px; border-radius: 99px; background: #dde6ee; overflow: hidden; }
+.progress i { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
+legend { padding: 0; margin-bottom: 5px; font-weight: 700; }
+fieldset { border: 0; padding: 0; }
+.fields label { display: grid; gap: 4px; font-weight: 600; }
+input:not([type=checkbox]):not([type=radio]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid #8399aa;
+  border-radius: 7px;
+  background: #fff;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.choice:has(input:checked) { background: var(--pale); border-color: var(--blue); }
+.choice input { flex: none; width: 19px; height: 19px; margin: 0; accent-color: var(--blue); }
+.choice small { display: block; color: var(--muted); font-size: 15px; }
+.notice, .terms-box, .document { padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.notice { background: var(--pale); font-weight: 600; }
+.terms-box {
+  display: grid;
+  place-items: center;
+  min-height: 155px;
+  background: #f7f9fb;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+.document {
+  block-size: clamp(355px, 53vh, 450px);
+  max-inline-size: 510px;
+  width: 100%;
+  margin-inline: auto;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 20px clamp(14px, 4vw, 30px);
+  border: 1px solid #d1dae2;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 3px 9px #152c3e16;
+  color: #46515b;
+  font-size: 13px;
+  line-height: 1.42;
+}
+.document h3 { padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 9px; text-align: center; font-size: 17px; }
+.document p + p { margin-top: 5px; }
+.cc-link { color: #0b57d0; font-size: 11px; text-decoration: underline; visibility: hidden; }
+.document[data-at-end="true"] .cc-link { visibility: visible; }
+@media (max-width: 600px) {
+  .document { block-size: auto; overflow: visible; scrollbar-gutter: auto; }
+  .document .cc-link { visibility: visible; }
+}
+.summary { margin: 0; display: grid; }
+.summary div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+.summary dt { color: var(--muted); }
+.summary dd { margin: 0; font-weight: 700; text-align: right; }
+.ext { padding: 12px; border: 1px solid var(--blue); border-radius: 8px; color: var(--blue); font-weight: 700; text-align: center; }
+.transfer { display: grid; gap: 6px; border: 2px solid #b4402f; background: #fff4f1; }
+.transfer-main { font-size: clamp(20px, 5vw, 24px); line-height: 1.35; font-weight: 800; }
+.notice-clause { display: inline-block; max-width: 100%; }
+.number-notice { display: inline-block; font-size: clamp(24px, 6vw, 34px); line-height: 1.25; color: var(--ink); white-space: nowrap; }
+.top-back { justify-self: start; min-height: 44px; padding: 4px 14px; border-color: var(--blue); color: var(--blue); font-weight: 700; }
+.subtle { display: inline-flex; align-items: center; min-height: 44px; color: #657786; font-size: 14px; }
+#cc-address { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#navigation button { flex: 1; }
+footer { border-top: 1px solid var(--line); }
+dialog {
+  width: min(100% - 28px, 420px);
+  padding: 21px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+}
+dialog::backdrop { background: #132b3e88; }
+.sample { background: #fff3c4; color: #4a3c00; font-size: 14px; line-height: 1.4; text-align: center; padding: 6px 12px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<p class="sample">確認用の見本です。入力した内容はどこにも送られません。<span class="notice-clause">本物のカード番号などは入れないでください。</span></p>
+<header>
+  <div class="header-inner">
+    <h1>PureNext 申し込みフォーム</h1>
+    <nav class="tabs" role="tablist" aria-label="申し込みのルート">
+      <button type="button" class="tab" id="tab-1" role="tab" aria-controls="panel" aria-label="①通販用リンク" data-route="1">①通販用<span>リンク</span></button>
+      <button type="button" class="tab" id="tab-2" role="tab" aria-controls="panel" aria-label="②訪販用リンク" data-route="2">②訪販用<span>リンク</span></button>
+      <button type="button" class="tab" id="tab-3" role="tab" aria-controls="panel" aria-label="③A社用・通信販売" data-route="3">③A社用・<span>通信販売</span></button>
+      <button type="button" class="tab" id="tab-4" role="tab" aria-controls="panel" aria-label="④A社用・訪問販売" data-route="4">④A社用・<span>訪問販売</span></button>
+    </nav>
+  </div>
+</header>
+<main id="panel" role="tabpanel">
+  <div class="card">
+    <button type="button" class="top-back" id="top-back" data-action="back">← 前の画面に戻る</button>
+    <section id="screen" class="stack" aria-labelledby="screen-title"></section>
+    <nav id="navigation" class="actions" aria-label="画面の移動"></nav>
+    <footer><a class="subtle" href="#legal-dialog" data-action="legal">特定商取引法に基づく表記</a></footer>
+  </div>
+</main>
+<dialog id="third-dialog" aria-labelledby="third-title">
+  <form id="third-form" class="stack" novalidate>
+    <h2 id="third-title">第三者のメールアドレス</h2>
+    <div class="fields"><label>同時送付先（CC）<input name="thirdEmail" type="email" autocomplete="off"></label></div>
+    <div class="actions">
+      <button class="primary" type="submit">保存</button>
+      <button type="button" data-action="close">閉じる</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="legal-dialog" aria-labelledby="legal-title">
+  <div class="stack">
+    <h2 id="legal-title">特定商取引法に基づく表記</h2>
+    <p id="legal-seller"></p>
+    <div class="actions"><button type="button" data-action="close">閉じる</button></div>
+  </div>
+</dialog>
+<script>
+"use strict";
+const screen = document.querySelector("#screen");
+const navigation = document.querySelector("#navigation");
+const tabs = [...document.querySelectorAll("[role=tab]")];
+const third = document.querySelector("#third-dialog");
+const thirdForm = document.querySelector("#third-form");
+const legal = document.querySelector("#legal-dialog");
+
+let route = "1";
+let history = ["product"];
+let values = {};
+let cc = "";
+
+const supportsDelivery = () => route === "1" || route === "2";
+const needsTransfer = () => supportsDelivery() && values.payment === "bank";
+const usesContractNumber = () => route === "4" || (route === "2" && values.document !== "paper");
+const heading = label => '<h2 id="screen-title" tabindex="-1">' + label + '</h2>';
+const field = (label, name, type = "text", attrs = "") =>
+  '<label>' + label + '<input name="' + name + '" type="' + type + '" ' + attrs + '></label>';
+const fields = html => '<div class="fields">' + html + '</div>';
+const choice = (name, value, label, type = "radio") =>
+  '<label class="choice"><input type="' + type + '" name="' + name + '" value="' + value + '"><span>' + label + '</span></label>';
+const group = (label, html) => '<fieldset><legend>' + label + '</legend>' + html + '</fieldset>';
+const button = (label, action, primary = false) =>
+  '<button type="button" data-action="' + action + '"' + (primary ? ' class="primary"' : '') + '>' + label + '</button>';
+
+const consentTerms = [
+  "第1条　電子交付とは、契約書面を電子ファイルで受け取る方法です。",
+  "第2条　お届けする契約書面は、PDF形式のファイルです。",
+  "第3条　契約書面は、申し込み時に入力したメールアドレス宛てにお届けします。",
+  "第4条　入力したメールアドレスに誤りがないか、お確かめください。",
+  "第5条　契約書面を開けるよう、PDFを閲覧できる端末をご用意ください。",
+  "第6条　受信設定によっては、メールが迷惑メールのフォルダーに入ることがあります。",
+  "第7条　受け取った契約書面の内容をお確かめください。",
+  "第8条　契約書面は、ご自身の端末などで後から読めるように保存してください。",
+  "第9条　必要に応じて、保存した契約書面を印刷できます。",
+  "第10条　お使いの端末がインターネットに接続できることをご確認ください。",
+  "第11条　PDFを開くには、お使いの端末に対応した閲覧ソフトが必要です。",
+  "第12条　添付のファイルが表示されないときは、メールアプリの設定をご確認ください。",
+  "第13条　端末の空き容量が不足していると、ファイルを保存できないことがあります。",
+  "第14条　契約書面を保存する場所は、ご自身でお選びください。",
+  "第15条　契約書面を端末に保存したら、開けることをお確かめください。",
+  "第16条　ファイルを印刷する場合は、文字や図が読める状態かをご確認ください。",
+  "第17条　保存した契約書面の内容は、変更せずに保管してください。",
+  "第18条　共有の端末で閲覧するときは、個人情報の取り扱いにご注意ください。",
+  "第19条　端末を変更する場合は、保存した契約書面を引き継いでください。",
+  "第20条　書面を受け取るメールアドレスは、ご自身で確認できるものを入力してください。",
+  "第21条　メールの受信が制限されている場合は、受信設定をご確認ください。",
+  "第22条　メールを受け取ったら、宛先と添付ファイルをご確認ください。",
+  "第23条　書面に記載された契約内容は、保存したPDFで確認できます。",
+  "第24条　PDFの右下にある契約番号は、申し込みの手続きで使います。",
+  "第25条　内容をご確認のうえ、本人のお名前と「同意する」を入力してください。"
+];
+
+const views = {
+  product: () => heading("製品の選択") +
+    group("カラー選択", choice("color", "white", "オフホワイト") + choice("color", "black", "オフブラック")) +
+    group("プラン選択", choice("plan", "five", "5年プラン") + choice("plan", "three", "3年プラン")),
+  option: () => heading("オプションの選択") +
+    group("安心サポートパック", choice("support", "yes", "申し込む") + choice("support", "no", "追加オプションなし")),
+  customer: () => heading("お客様情報の入力") +
+    group("契約種別", choice("kind", "person", "個人") + choice("kind", "company", "法人")) +
+    fields(field("お名前", "customerName") + field("フリガナ", "kana") + field("生年月日", "birth") + field("電話番号", "phone", "tel") +
+      field("メールアドレス", "email", "email") + field("紹介コード（任意）", "coupon")) +
+    group("アプリで使うログイン情報",
+      fields(field("アプリのID", "appId") +
+        field("アプリのパスワード", "appPassword", "password", 'autocomplete="new-password"'))),
+  address: () => heading("ご契約者住所") +
+    fields(field("郵便番号", "zip") + field("都道府県・市区町村", "city") + field("番地", "street") + field("ビル・マンション名（任意）", "building")),
+  method: () => heading("お支払い方法の選択") +
+    group("支払い方法", choice("payment", "card", "クレジットカード") + choice("payment", "bank", "口座振替（前払い）")) +
+    '<div id="card-fields" hidden><p>初回のお支払いは、事務手数料とオプション料金などです。</p></div>' +
+    '<div id="bank-fields" class="stack" hidden><div class="notice"><p>初回のお支払いだけ、銀行振込です。</p>' +
+      (supportsDelivery() ? '<p>' + (route === "2" ? "振込先をお知らせした日" : "お申し込み") + 'から3日以内にお振り込みください。3日以内にお振り込みがないと、お申し込みはキャンセルになります。</p>' :
+        '<p>初回分のお振り込みは、後確認の電話でご案内します。</p>') + '</div>' +
+      '<p>初回分は、事務手数料・今月の日割り・翌月分・オプションなどの合計です。</p></div>',
+  delivery: () => heading("配送先情報の入力") +
+    group("有料設置サービス", choice("setup", "no", "追加サービスなし") + choice("setup", "yes", "有料設置サービスを申し込む")) +
+    group("お届け先", choice("ship", "same", "契約住所と同じ") + choice("ship", "other", "契約住所と異なる")) +
+    (supportsDelivery() ? '<fieldset id="delivery-fields"><legend>配送希望日</legend><p id="delivery-note"></p>' +
+      fields(field("配送希望日", "deliveryDate", "date")) + choice("noDate", "yes", "希望なし（最短でお届け）", "checkbox") + '</fieldset>' : ""),
+  confirm: () => heading("ご注文内容の確認") + '<dl class="summary">' + summary() + '</dl>',
+  terms: () => heading("同意・注意事項の確認") +
+    '<p class="terms-box">ここに重要事項説明書が入ります</p>' +
+    choice("terms", "yes", "重要事項を確認しました", "checkbox") +
+    ({
+      2: group("書面の受け取り方", choice("document", "electronic", "電子で受け取る") +
+        choice("document", "paper", "紙で受け取る")),
+      4: group("書面の受け取り方",
+        choice("document", "electronic", "A：電子で受け取る<small>（紙の書面は本体に同梱されています）</small>") +
+        choice("document", "paper", "B：今すぐに紙で書面が欲しい"))
+    }[route] ?? ""),
+  goodbye: () => heading("申し訳ありません") + '<p>こちらの方法では、<br>お申し込みを<span class="notice-clause">お受け付けしておりません。</span></p>',
+  consent: () => heading("電子交付の承諾") +
+    '<article class="document" tabindex="0" aria-labelledby="document-title"><h3 id="document-title">電子交付に関する承諾書（仮）</h3>' +
+    consentTerms.map((term, index) => '<p>' + term + (index === consentTerms.length - 1
+      ? ' <a class="cc-link" href="#third-dialog" data-action="third">第三者にメールを送ってほしい方はこちら</a>'
+      : '') + '</p>').join("") + '</article>' +
+    '<p id="cc-address" aria-live="polite" hidden></p>' +
+    fields(field("お客さん本人のお名前", "consentName") + field("「同意する」と入力", "consentText")),
+  settle: () => heading("決済") + (values.payment === "bank" ?
+    '<p>口座の登録は、外部サイトで行います。登録が終わったら「店舗サイトへ戻る」を押してください。押さないと、申し込みが終わりません。</p>' +
+    '<p class="ext">口座振替の登録へ進む（外部サイト）</p>' :
+    fields(field("カード番号", "cardNumber", "text", 'inputmode="numeric"') + field("カード名義", "cardName") +
+      field("有効期限", "cardExpiry") + field("セキュリティコード", "cardCode", "text", 'inputmode="numeric"'))),
+  pending: () => heading("まだ完了ではありません") + '<p>申し込み完了のメールに、契約書面（PDF）を付けてお送りしました。</p><p>PDFの右下にある契約番号を、次のページで入力してください。</p>',
+  number: () => heading("契約番号入力") + '<p>契約書面のPDFの右下にある契約番号を入力してください。</p>' +
+    fields(field("契約番号", "docNumber")),
+  complete: () => {
+    const numbered = usesContractNumber();
+    return heading(numbered ? "契約番号を受け取りました" : "申し込みが完了しました") +
+      (needsTransfer() ? '<div class="notice transfer"><p class="transfer-main">3日以内に、初回分をお振り込みください。</p>' +
+        '<p>3日以内にお振り込みがないと、申し込みはキャンセルになります。</p><p>初回分は、事務手数料・今月の日割り・翌月分・オプションなどの合計です。</p></div>' +
+        '<p>振込先の口座は、いまお送りしたメールに書いてあります。メールをご確認ください。</p>' :
+        numbered ? '<p>「契約番号を受け取りました」のメールをお送りしました。</p>' : '<p>申し込み完了のメールをお送りしました。</p>') +
+      (supportsDelivery() ? "" :
+        '<p class="notice"><span class="notice-clause">' + (route === "4" ? "次は" : "") +
+        'この番号<strong class="number-notice">（050-XXXX-XXXX）</strong></span>' +
+        '<span class="notice-clause">から後確認の電話が入ります。</span><span class="notice-clause">出ないと商品は発送されません</span></p>' +
+        (values.payment === "bank" ? '<p>初回分のお振り込みは、後確認の電話でご案内します。</p><p>振込先の口座は、そのときメールで届きます。</p>' : ""));
+  }
+};
+
+const label = (name, map) => map[values[name]] ?? "（未入力）";
+const summary = () => [
+  ["カラー", label("color", {white: "オフホワイト", black: "オフブラック"})],
+  ["プラン", label("plan", {five: "5年プラン", three: "3年プラン"})],
+  ["安心サポートパック", label("support", {yes: "あり", no: "なし"})],
+  ["有料設置サービス", label("setup", {yes: "あり", no: "なし"})],
+  ["支払方法", label("payment", {card: "クレジットカード", bank: "口座振替（前払い）"})],
+  ...(supportsDelivery() ? [["配送希望日", values.setup === "yes" ? "配送業者から連絡" : values.noDate ? "希望なし" : (values.deliveryDate || "（未入力）")]] : [])
+].map(([key, value]) => '<div><dt>' + key + '</dt><dd>' + value + '</dd></div>').join("");
+
+const nextView = {
+  product: () => "option",
+  option: () => "customer",
+  customer: () => "address",
+  address: () => "method",
+  method: () => "delivery",
+  delivery: () => "confirm",
+  confirm: () => "terms",
+  terms: () => route === "4" && values.document === "paper" ? "goodbye" : usesContractNumber() ? "consent" : "settle",
+  consent: () => "settle",
+  settle: () => usesContractNumber() ? "pending" : "complete",
+  pending: () => "number",
+  number: () => "complete"
+};
+
+function updateProgress() {
+  let total = 1;
+  for (let view = "product"; nextView[view]; total += 1) view = nextView[view]();
+  screen.querySelector(".progress i").style.width = history.length / total * 100 + "%";
+}
+
+function bindConsentScroll() {
+  const paper = screen.querySelector(".document");
+  if (!paper) return;
+  const update = () => {
+    paper.dataset.atEnd = String(paper.scrollTop + paper.clientHeight >= paper.scrollHeight - 1);
+  };
+  paper.addEventListener("scroll", update);
+  update();
+}
+
+function showPaymentFields() {
+  for (const option of ["card", "bank"]) {
+    const box = document.querySelector("#" + option + "-fields");
+    if (box) box.hidden = option !== values.payment;
+  }
+  const delivery = document.querySelector("#delivery-fields");
+  if (delivery) {
+    const [days, far] = values.payment === "bank" ? [10, 14] : [7, 10];
+    const first = new Date();
+    first.setDate(first.getDate() + days);
+    const min = [first.getFullYear(), String(first.getMonth() + 1).padStart(2, "0"), String(first.getDate()).padStart(2, "0")].join("-");
+    const date = delivery.querySelector("[name=deliveryDate]");
+    date.min = min;
+    if (date.value && date.value < min) values.deliveryDate = date.value = "";
+    document.querySelector("#delivery-note").textContent =
+      (values.payment === "bank" ? "口座振替は、" : "クレジットカードは、") + "お申し込みの" + days + "日後（" + (first.getMonth() + 1) + "月" + first.getDate() + "日）から選べます。沖縄・北海道・離島は" + far + "日後からです。";
+  }
+}
+
+function showDelivery() {
+  const box = document.querySelector("#delivery-fields");
+  if (box) box.hidden = values.setup === "yes";
+}
+
+function showCc() {
+  const address = screen.querySelector("#cc-address");
+  if (address) {
+    address.textContent = cc ? "同時送付先 " + cc : "";
+    address.hidden = !cc;
+  }
+}
+
+function render(focusHeading = false) {
+  const view = history.at(-1);
+  screen.dataset.view = view;
+  screen.innerHTML = '<div class="progress" aria-label="進み具合"><i></i></div>' + views[view]();
+  updateProgress();
+  bindConsentScroll();
+  for (const input of screen.querySelectorAll("input")) {
+    if (input.matches("[type=radio],[type=checkbox]")) input.checked = values[input.name] === input.value;
+    else input.value = values[input.name] ?? "";
+  }
+  showPaymentFields();
+  showDelivery();
+  showCc();
+  const canBack = history.length > 1;
+  document.querySelector("#top-back").hidden = !canBack;
+  navigation.innerHTML = (canBack ? button("前の画面に戻る", "back") : "") +
+    (nextView[view] ? button("次へ", "next", true) : "") +
+    (view === "complete" || view === "goodbye" ? button("最初の画面に戻る", "restart") : "");
+  if (focusHeading) screen.querySelector("h2").focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
+
+function switchRoute(newRoute) {
+  route = newRoute;
+  history = ["product"];
+  values = {};
+  cc = "";
+  for (const tab of tabs) {
+    const active = tab.dataset.route === route;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+  }
+  document.querySelector("#panel").setAttribute("aria-labelledby", "tab-" + route);
+  render();
+}
+
+for (const tab of tabs) {
+  tab.addEventListener("click", () => switchRoute(tab.dataset.route));
+  tab.addEventListener("keydown", event => {
+    const index = tabs.indexOf(tab);
+    const target = {ArrowLeft: (index + 3) % 4, ArrowRight: (index + 1) % 4, Home: 0, End: 3}[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    tabs[target].focus({preventScroll: true});
+    switchRoute(tabs[target].dataset.route);
+  });
+}
+
+screen.addEventListener("input", ({target}) => {
+  if (!(target instanceof HTMLInputElement)) return;
+  values[target.name] = target.type === "checkbox" && !target.checked ? "" : target.value;
+  if (target.name === "payment") showPaymentFields();
+  if (target.name === "document") updateProgress();
+  if (target.name === "setup") showDelivery();
+});
+
+document.addEventListener("click", event => {
+  const trigger = event.target.closest("[data-action]");
+  if (!trigger) return;
+  event.preventDefault();
+  switch (trigger.dataset.action) {
+    case "next":
+      history.push(nextView[history.at(-1)]());
+      render(true);
+      break;
+    case "back":
+      history.pop();
+      render(true);
+      break;
+    case "restart":
+      switchRoute(route);
+      screen.querySelector("h2").focus({preventScroll: true});
+      break;
+    case "third":
+      thirdForm.elements.thirdEmail.value = cc;
+      third.showModal();
+      break;
+    case "legal":
+      document.querySelector("#legal-seller").textContent = "書面の表示名 " +
+        (supportsDelivery() ? "ペイストレージ" : "センターモバイル");
+      legal.showModal();
+      break;
+    case "close":
+      trigger.closest("dialog").close();
+      break;
+  }
+});
+
+thirdForm.addEventListener("submit", event => {
+  event.preventDefault();
+  cc = thirdForm.elements.thirdEmail.value.trim();
+  showCc();
+  third.close();
+});
+
+switchRoute(route);
+</script>
+</body>
+</html>
