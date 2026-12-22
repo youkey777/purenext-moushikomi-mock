@@ -139,7 +139,8 @@ input:not([type=checkbox]):not([type=radio]) {
 .notice-clause { display: inline-block; max-width: 100%; }
 .number-notice { display: inline-block; font-size: clamp(24px, 6vw, 34px); line-height: 1.25; color: var(--ink); white-space: nowrap; }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
-.top-next { flex: none; min-width: 88px; min-height: 44px; padding: 4px 18px; }
+.title-row h2 { font-size: clamp(18px, 5.5vw, 30px); }
+.top-next { flex: none; min-width: clamp(64px, 18vw, 120px); min-height: 44px; padding: 4px 12px; }
 .subtle { display: inline-flex; align-items: center; min-height: 44px; color: #657786; font-size: 14px; }
 #cc-address { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -161,10 +162,7 @@ dialog::backdrop { background: #132b3e88; }
 <p class="sample">確認用の見本です。入力した内容はどこにも送られません。<span class="notice-clause">本物のカード番号などは入れないでください。</span></p>
 <header>
   <div class="header-inner">
-    <div class="title-row">
-      <h1>PureNext 申し込みフォーム</h1>
-      <button type="button" class="primary top-next" id="top-next" data-action="next">次へ</button>
-    </div>
+    <h1>PureNext 申し込みフォーム</h1>
     <nav class="tabs" role="tablist" aria-label="申し込みのルート">
       <button type="button" class="tab" id="tab-1" role="tab" aria-controls="panel" aria-label="①通販用リンク" data-route="1">①通販用<span>リンク</span></button>
       <button type="button" class="tab" id="tab-2" role="tab" aria-controls="panel" aria-label="②訪販用リンク" data-route="2">②訪販用<span>リンク</span></button>
@@ -398,6 +396,14 @@ function render(focusHeading = false) {
   const view = history.at(-1);
   screen.dataset.view = view;
   screen.innerHTML = '<div class="progress" aria-label="進み具合"><i></i></div>' + views[view]();
+  if (nextView[view]) {
+    const title = screen.querySelector("h2");
+    const row = document.createElement("div");
+    row.className = "title-row";
+    title.before(row);
+    row.append(title);
+    row.insertAdjacentHTML("beforeend", '<button type="button" class="primary top-next" id="top-next" data-action="next">次へ</button>');
+  }
   updateProgress();
   bindConsentScroll();
   for (const input of screen.querySelectorAll("input")) {
@@ -408,7 +414,6 @@ function render(focusHeading = false) {
   showDelivery();
   showCc();
   const canBack = history.length > 1;
-  document.querySelector("#top-next").hidden = !nextView[view];
   navigation.innerHTML = (canBack ? button("前の画面に戻る", "back") : "") +
     (nextView[view] ? button("次へ", "next", true) : "") +
     (view === "complete" || view === "goodbye" ? button("最初の画面に戻る", "restart") : "");
