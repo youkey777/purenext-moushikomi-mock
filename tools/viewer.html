@@ -51,6 +51,7 @@ dialog::backdrop { background: #132b3ecc; }
 .bar p { min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .bar button, .move > * { flex: 1; min-height: 46px; padding: 6px 8px; border: 1px solid #8399aa; border-radius: 8px; background: #fff; font-size: 16px; white-space: nowrap; }
 .bar button { flex: none; padding-inline: 14px; }
+#pos { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
 .view { overflow: auto; background: #f1f5f8; overscroll-behavior: contain; }
 .view img { display: block; width: min(100%, 430px); height: auto; margin-inline: auto; }
 .move { display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); }
@@ -62,9 +63,9 @@ dialog::backdrop { background: #132b3ecc; }
 <header><div class="wrap"><h1>申し込みフォーム 全ページのスクショ</h1><a href="../">モックアップに戻る</a></div></header>
 <main class="wrap" id="main"></main>
 <dialog id="viewer" aria-labelledby="name">
-  <div class="bar"><p id="name"></p><button type="button" id="close">閉じる</button></div>
+  <div class="bar"><p><span id="pos"></span><span id="name"></span></p><button type="button" id="close">閉じる</button></div>
   <div class="view" id="view" tabindex="0"><img id="big" alt=""></div>
-  <div class="move"><button type="button" id="prev">前へ</button><a class="dl" id="one">この1枚を保存</a><button type="button" id="next">次へ</button></div>
+  <div class="move"><button type="button" id="prev">前の画像</button><a class="dl" id="one">保存</a><button type="button" id="next">次の画像</button></div>
 </dialog>
 <script>
 "use strict";
@@ -103,6 +104,7 @@ function show(index) {
   at = index;
   const shot = shots[at];
   $("name").textContent = shot.file;
+  $("pos").textContent = (at + 1) + "／" + shots.length + "枚";
   $("big").src = url(shot.path);
   $("big").width = shot.w;
   $("big").height = shot.h;
@@ -116,7 +118,9 @@ function show(index) {
 }
 main.addEventListener("click", event => {
   opener = event.target.closest(".shot");
-  if (opener) show(Number(opener.dataset.i));
+  if (!opener) return;
+  history.pushState({shot: true}, "");
+  show(Number(opener.dataset.i));
 });
 $("close").onclick = () => viewer.close();
 $("prev").onclick = () => show(at - 1);
@@ -126,6 +130,13 @@ viewer.addEventListener("keydown", event => {
   if (event.key === "ArrowLeft" && at > 0) show(at - 1);
   if (event.key === "ArrowRight" && at < shots.length - 1) show(at + 1);
 });
+// 拡大中の「戻る」は、フォルダを移らず拡大だけを閉じる
+viewer.addEventListener("close", () => { if (history.state?.shot) history.back(); });
+addEventListener("popstate", () => {
+  if (history.state?.shot) show(at);
+  else if (viewer.open) viewer.close();
+});
+history.replaceState(null, "");
 addEventListener("hashchange", render);
 render();
 </script>

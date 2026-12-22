@@ -1,6 +1,6 @@
 """モック(index.html)を実際に操作して全ページを撮り、screens/ を作り直す。モックを直したら実行する。"""
 import io, json, shutil, zipfile
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -12,7 +12,7 @@ ROUTES = [
     ("1", "①通販用リンク", "①通販", None),
     ("2", "②訪販用リンク", "②訪販", [("electronic", "電子で受け取る", "電子"), ("paper", "紙で受け取る", "紙")]),
     ("3", "③A社用・通信販売", "③A社通販", None),
-    ("4", "④A社用・訪問販売", "④A社訪販", [("electronic", "A 電子で受け取る", "A電子"), ("paper", "B 今すぐ紙が欲しい", "B紙")]),
+    ("4", "④A社用・訪問販売", "④A社訪販", [("electronic", "A 電子で受け取る", "A電子"), ("paper", "B 今すぐに紙で書面が欲しい", "B紙")]),
 ]
 HEAD = ["product", "option", "customer", "address", "method", "delivery", "confirm", "terms"]
 NUMBERED = ["consent", "third", "settle", "pending", "number", "complete"]
@@ -38,7 +38,7 @@ def expected(route, doc):
 
 def shoot(page, route, pay, doc, folder, prefix):
     page.click(f"#tab-{route}")
-    shots = []
+    shots, saves, pool = [], [], ThreadPoolExecutor(3)
 
     def snap(view, full=True):
         no = f"{len(shots) + 1:02d}"
@@ -47,7 +47,7 @@ def shoot(page, route, pay, doc, folder, prefix):
         page.mouse.move(0, 0)
         page.evaluate("document.activeElement.blur(); window.scrollTo(0, 0)")
         image = Image.open(io.BytesIO(page.screenshot(full_page=full))).convert("RGB")
-        image.quantize(256, dither=Image.Dither.NONE).save(folder / file, optimize=True)
+        saves.append(pool.submit(lambda: image.quantize(256, dither=Image.Dither.NONE).save(folder / file, optimize=True)))
         shots.append({"no": no, "title": title, "file": file, "path": (folder / file).relative_to(OUT).as_posix(),
                       "w": image.width, "h": image.height})
 
@@ -74,6 +74,9 @@ def shoot(page, route, pay, doc, folder, prefix):
     snap("legal", full=False)
     seen.append("legal")
     page.click("#legal-dialog [data-action=close]")
+    for save in saves:
+        save.result()
+    pool.shutdown()
     assert seen == expected(route, doc), (route, pay, doc, seen)
     return shots
 
