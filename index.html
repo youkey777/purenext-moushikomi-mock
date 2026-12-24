@@ -93,7 +93,7 @@ input:not([type=checkbox]):not([type=radio]) {
 .choice:has(input:checked) { background: var(--pale); border-color: var(--blue); }
 .choice input { flex: none; width: 19px; height: 19px; margin: 0; accent-color: var(--blue); }
 .choice small { display: block; color: var(--muted); font-size: 15px; }
-.notice, .terms-box, .document { padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.notice, .terms-box { padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
 .notice { background: var(--pale); font-weight: 600; }
 .terms-box {
   display: grid;
@@ -105,30 +105,13 @@ input:not([type=checkbox]):not([type=radio]) {
   text-align: center;
   text-wrap: balance;
 }
-.document {
-  block-size: clamp(355px, 53vh, 450px);
-  max-inline-size: 510px;
-  width: 100%;
-  margin-inline: auto;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  padding: 20px clamp(14px, 4vw, 30px);
-  border: 1px solid #d1dae2;
-  border-radius: 2px;
-  background: #fff;
-  box-shadow: 0 3px 9px #152c3e16;
-  color: #46515b;
-  font-size: 13px;
-  line-height: 1.42;
-}
-.document h3 { padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 9px; text-align: center; font-size: 17px; }
-.document p + p { margin-top: 5px; }
-.cc-link { color: #0b57d0; font-size: 11px; text-decoration: underline; visibility: hidden; }
-.document[data-at-end="true"] .cc-link { visibility: visible; }
-@media (max-width: 600px) {
-  .document { block-size: auto; overflow: visible; scrollbar-gutter: auto; }
-  .document .cc-link { visibility: visible; }
-}
+.consent { display: grid; gap: 10px; }
+.consent + .consent { padding-top: 18px; border-top: 1px solid var(--line); }
+.cc-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #0b57d0; text-decoration: underline; }
+.name-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+input::placeholder { color: #8d99a3; opacity: 1; }
+[name=consentText]::placeholder { font-size: 15px; }
+#screen-notes { display: grid; gap: 6px; font-size: 15px; }
 .summary { margin: 0; display: grid; }
 .summary div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
 .summary dt { color: var(--muted); }
@@ -142,7 +125,7 @@ input:not([type=checkbox]):not([type=radio]) {
 .title-row h2 { font-size: clamp(18px, 5.5vw, 30px); }
 .top-next { flex: none; min-width: clamp(64px, 18vw, 120px); min-height: 44px; padding: 4px 12px; }
 .subtle { display: inline-flex; align-items: center; min-height: 44px; color: #657786; font-size: 14px; }
-#cc-address { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+#cc-address { overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 #navigation button { flex: 1; padding-inline: 6px; font-size: clamp(15px, 4.4vw, 17px); white-space: nowrap; }
 footer { border-top: 1px solid var(--line); }
@@ -178,6 +161,10 @@ dialog::backdrop { background: #132b3e88; }
   <div class="card">
     <section id="screen" class="stack" aria-labelledby="screen-title"></section>
     <nav id="navigation" class="actions" aria-label="画面の移動"></nav>
+    <div id="screen-notes" hidden>
+      <p>※承諾いただいたことを証する書面は、法定書面を電子交付する前に、紙でお渡しします。</p>
+      <p>※この画面で承諾しても、レンタルのお申込みは送信されません。</p>
+    </div>
     <footer><a class="subtle" href="#legal-dialog" data-action="legal">特定商取引法に基づく表記</a></footer>
   </div>
 </main>
@@ -225,32 +212,19 @@ const group = (label, html) => '<fieldset><legend>' + label + '</legend>' + html
 const button = (label, action, primary = false) =>
   '<button type="button" data-action="' + action + '"' + (primary ? ' class="primary"' : '') + '>' + label + '</button>';
 
-const consentTerms = [
-  "第1条　電子交付とは、契約書面を電子ファイルで受け取る方法です。",
-  "第2条　お届けする契約書面は、PDF形式のファイルです。",
-  "第3条　契約書面は、申し込み時に入力したメールアドレス宛てにお届けします。",
-  "第4条　入力したメールアドレスに誤りがないか、お確かめください。",
-  "第5条　契約書面を開けるよう、PDFを閲覧できる端末をご用意ください。",
-  "第6条　受信設定によっては、メールが迷惑メールのフォルダーに入ることがあります。",
-  "第7条　受け取った契約書面の内容をお確かめください。",
-  "第8条　契約書面は、ご自身の端末などで後から読めるように保存してください。",
-  "第9条　必要に応じて、保存した契約書面を印刷できます。",
-  "第10条　お使いの端末がインターネットに接続できることをご確認ください。",
-  "第11条　PDFを開くには、お使いの端末に対応した閲覧ソフトが必要です。",
-  "第12条　添付のファイルが表示されないときは、メールアプリの設定をご確認ください。",
-  "第13条　端末の空き容量が不足していると、ファイルを保存できないことがあります。",
-  "第14条　契約書面を保存する場所は、ご自身でお選びください。",
-  "第15条　契約書面を端末に保存したら、開けることをお確かめください。",
-  "第16条　ファイルを印刷する場合は、文字や図が読める状態かをご確認ください。",
-  "第17条　保存した契約書面の内容は、変更せずに保管してください。",
-  "第18条　共有の端末で閲覧するときは、個人情報の取り扱いにご注意ください。",
-  "第19条　端末を変更する場合は、保存した契約書面を引き継いでください。",
-  "第20条　書面を受け取るメールアドレスは、ご自身で確認できるものを入力してください。",
-  "第21条　メールの受信が制限されている場合は、受信設定をご確認ください。",
-  "第22条　メールを受け取ったら、宛先と添付ファイルをご確認ください。",
-  "第23条　書面に記載された契約内容は、保存したPDFで確認できます。",
-  "第24条　PDFの右下にある契約番号は、申し込みの手続きで使います。",
-  "第25条　内容をご確認のうえ、本人のお名前と「同意する」を入力してください。"
+const consentSections = [
+  ["お届けする書面と受取方法",
+    "PureNextのウォーターサーバーレンタルの法定書面は、原則として紙で交付します。電子交付に承諾されない場合、交付が必要となった法定書面は紙で交付します。",
+    "電子交付に承諾された場合は、紙に代えて、次の書面を、お客様が指定したメールアドレスにPDFファイルを添付してお送りします。",
+    "契約書面：契約が成立したときにお送りします。",
+    "PureNextのウォーターサーバーレンタルの契約書面は、電子交付に承諾された場合は、紙に代えて、契約成立後直ちに、お客様が指定したメールアドレスに契約書面のPDFファイルを添付してお送りします。",
+    "契約書面には、契約の内容、お支払いの条件、クーリング・オフなどの大切な事項が記載されています。"],
+  ["書面が届く時点とクーリング・オフ",
+    "電子交付では、お客様がお使いの機器のファイルに書面のデータが記録された時点で、書面が届いたものと扱われます。PDFを初めて開いた日が基準ではありません。",
+    "法令に従った契約書面が届いた日（それより前に法令に従った申込書面が届いた場合は、その日）を含めて、原則として8日以内はクーリング・オフができます（当社は延長保証で契約書面受領後14日以内のクーリングオフが可能）。この期間を過ぎると、原則としてクーリング・オフはできません。通知方法や通知先は、先ほどご案内した契約書面をご確認ください。"],
+  ["電子交付に必要な端末と操作",
+    "電子交付を受けるには、画面の対角線が4.5インチ以上の端末を普段から使用し、ご自身でメールを受信して、添付のPDFを開き、保存できることが必要です。書面の受取先には、普段お使いのメールアドレスを指定してください。",
+    "承諾の前に、普段お使いの端末をご自身で操作していただき、受取に必要な操作ができることと、端末の安全性が確保されていることを確認します。"]
 ];
 
 const views = {
@@ -292,13 +266,20 @@ const views = {
         choice("document", "paper", "B：今すぐに紙で書面が欲しい"))
     }[route] ?? ""),
   goodbye: () => heading("申し訳ありません") + '<p>こちらの方法では、<br>お申し込みを<span class="notice-clause">お受け付けしておりません。</span></p>',
-  consent: () => heading("電子交付の承諾") +
-    '<article class="document" tabindex="0" aria-labelledby="document-title"><h3 id="document-title">電子交付に関する承諾書（仮）</h3>' +
-    consentTerms.map((term, index) => '<p>' + term + (index === consentTerms.length - 1
-      ? ' <a class="cc-link" href="#third-dialog" data-action="third">第三者にメールを送ってほしい方はこちら</a>'
-      : '') + '</p>').join("") + '</article>' +
-    '<p id="cc-address" aria-live="polite" hidden></p>' +
-    fields(field("お客さん本人のお名前", "consentName") + field("「同意する」と入力", "consentText")),
+  consent: () => heading("電子交付の承諾（案）") +
+    consentSections.map(([title, ...paragraphs]) => '<section class="consent"><h3>' + title + '</h3>' +
+      paragraphs.map(text => '<p>' + text + '</p>').join("") + '</section>').join("") +
+    '<section class="consent"><h3>ご家族などへの同時送付</h3>' +
+      '<p>ご希望の場合は、お客様ご本人に加え、ご家族などお客様が指定する方にも、同じ法定書面のPDFを同時にメールでお送りします。</p>' +
+      '<p><a class="cc-link" href="#third-dialog" data-action="third"><span id="cc-mark" aria-hidden="true">○</span> お客様ご本人に加え、指定した方にも送る</a></p>' +
+      '<div aria-live="polite"><p id="cc-address" hidden></p><p>現在の送付先：<span id="cc-target"></span></p></div></section>' +
+    '<section class="consent"><h3>お客様ご本人による承諾</h3>' +
+      '<p>上記の説明を理解し、法定書面を紙に代えて電子交付で受け取ることに承諾される場合は、お客様ご本人が以下の欄にご入力ください。</p>' +
+      fields(field("書面を受け取るメールアドレス", "consentEmail", "email", 'autocomplete="off"')) +
+      group("お客様ご本人の氏名", '<div class="name-pair">' + fields(field("氏", "consentLastName")) + fields(field("名", "consentFirstName")) + '</div>') +
+      group("承諾の確認", '<p id="consent-guide">「説明を理解し、電子交付に同意します」と入力してください。</p>' +
+        '<input name="consentText" type="text" autocomplete="off" aria-label="承諾の確認" aria-describedby="consent-guide" placeholder="説明を理解し、電子交付に同意します">') +
+    '</section>',
   settle: () => heading("決済") + (values.payment === "bank" ?
     '<p>口座の登録は、外部サイトで行います。登録が終わったら「店舗サイトへ戻る」を押してください。押さないと、申し込みが終わりません。</p>' +
     '<p class="ext">口座振替の登録へ進む（外部サイト）</p>' :
@@ -353,16 +334,6 @@ function updateProgress() {
   screen.querySelector(".progress i").style.width = history.length / total * 100 + "%";
 }
 
-function bindConsentScroll() {
-  const paper = screen.querySelector(".document");
-  if (!paper) return;
-  const update = () => {
-    paper.dataset.atEnd = String(paper.scrollTop + paper.clientHeight >= paper.scrollHeight - 1);
-  };
-  paper.addEventListener("scroll", update);
-  update();
-}
-
 function showPaymentFields() {
   for (const option of ["card", "bank"]) {
     const box = document.querySelector("#" + option + "-fields");
@@ -390,8 +361,10 @@ function showDelivery() {
 function showCc() {
   const address = screen.querySelector("#cc-address");
   if (address) {
-    address.textContent = cc ? "同時送付先 " + cc : "";
+    address.textContent = cc ? "指定した方のメールアドレス：" + cc : "";
     address.hidden = !cc;
+    screen.querySelector("#cc-mark").textContent = cc ? "●" : "○";
+    screen.querySelector("#cc-target").textContent = cc ? "お客様ご本人と、上記のメールアドレスで指定した方" : "お客様ご本人のみ";
   }
 }
 
@@ -408,7 +381,6 @@ function render(focusHeading = false) {
     row.insertAdjacentHTML("beforeend", '<button type="button" class="primary top-next" id="top-next" data-action="next">次へ</button>');
   }
   updateProgress();
-  bindConsentScroll();
   for (const input of screen.querySelectorAll("input")) {
     if (input.matches("[type=radio],[type=checkbox]")) input.checked = values[input.name] === input.value;
     else input.value = values[input.name] ?? "";
@@ -418,8 +390,10 @@ function render(focusHeading = false) {
   showCc();
   const canBack = history.length > 1;
   navigation.innerHTML = (canBack ? button("前の画面に戻る", "back") : "") +
-    (nextView[view] ? button("次へ", "next", true) : "") +
+    (nextView[view] ? button(view === "consent" ? "電子交付に承諾して次へ" : "次へ", "next", true) : "") +
     (view === "complete" || view === "goodbye" ? button("最初の画面に戻る", "restart") : "");
+  const notes = document.querySelector("#screen-notes");
+  notes.hidden = view !== "consent";
   if (focusHeading) screen.querySelector("h2").focus({preventScroll: true});
   window.scrollTo(0, 0);
 }
