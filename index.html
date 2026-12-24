@@ -76,6 +76,7 @@ input:not([type=checkbox]):not([type=radio]) {
   min-width: 0;
   min-height: 48px;
   padding: 8px 10px;
+  font-weight: 400;
   border: 1px solid #8399aa;
   border-radius: 7px;
   background: #fff;
@@ -107,7 +108,8 @@ input:not([type=checkbox]):not([type=radio]) {
 }
 .consent { display: grid; gap: 10px; }
 .consent + .consent { padding-top: 18px; border-top: 1px solid var(--line); }
-.cc-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #0b57d0; text-decoration: underline; }
+.cc-link u { text-underline-offset: 3px; }
+.cc-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #0b57d0; text-decoration: none; }
 .name-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 input::placeholder { color: #8d99a3; opacity: 1; }
 [name=consentText]::placeholder { font-size: 15px; }
@@ -271,7 +273,7 @@ const views = {
       paragraphs.map(text => '<p>' + text + '</p>').join("") + '</section>').join("") +
     '<section class="consent"><h3>ご家族などへの同時送付</h3>' +
       '<p>ご希望の場合は、お客様ご本人に加え、ご家族などお客様が指定する方にも、同じ法定書面のPDFを同時にメールでお送りします。</p>' +
-      '<p><a class="cc-link" href="#third-dialog" data-action="third"><span id="cc-mark" aria-hidden="true">○</span> お客様ご本人に加え、指定した方にも送る</a></p>' +
+      '<p><a class="cc-link" href="#third-dialog" data-action="third"><span id="cc-mark" aria-hidden="true">○</span><u>お客様ご本人に加え、指定した方にも送る</u></a></p>' +
       '<div aria-live="polite"><p id="cc-address" hidden></p><p>現在の送付先：<span id="cc-target"></span></p></div></section>' +
     '<section class="consent"><h3>お客様ご本人による承諾</h3>' +
       '<p>上記の説明を理解し、法定書面を紙に代えて電子交付で受け取ることに承諾される場合は、お客様ご本人が以下の欄にご入力ください。</p>' +
